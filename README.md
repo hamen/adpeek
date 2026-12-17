@@ -14,7 +14,8 @@
 </p>
 
 **AdPeek** is a Chrome extension that gives the AdMob console the views it is missing:
-your money in EUR, a 28-day default, period-over-period trends and an ad unit show-rate audit.
+your money in EUR, a 28-day default, a projection for the current month, period-over-period trends
+and an ad unit show-rate audit.
 
 > Unofficial. Not affiliated with or endorsed by Google. AdMob is a trademark of Google LLC.
 > AdPeek uses AdMob's internal web API, which can change without notice.
@@ -41,7 +42,8 @@ your money in EUR, a 28-day default, period-over-period trends and an ad unit sh
 3. Click **Load unpacked** and select the `ext/` folder.
 4. Open [AdMob](https://admob.google.com) and click the **€ 28d** button at the bottom right.
 
-To update: `git pull`, then click reload on the extension.
+To update: `git pull`, click reload on the extension in `chrome://extensions`, then reload AdMob.
+Chrome keeps the old code until you do this.
 
 ## 🔒 Privacy
 
@@ -88,6 +90,17 @@ Request body: `f.req=<JSON>`:
 - **Change vs last month** compares full days only: on 17 December it compares 1–16 December with 1–16 November.
 - **Projection** = earnings of the full days this month + the average of the last 7 full days for each day left.
   Today counts at that average, or at its real value when that is higher.
+
+## 🧪 Development
+
+There is no build step. `bin/ci` runs the Biome linter, the format check and the tests in `tests/`.
+It needs Node 22 or later, and gets Biome through `mise` or `npx`.
+
+Run the same checks before every push (once per clone):
+
+```sh
+git config core.hooksPath .githooks
+```
 
 ## 📄 License
 
