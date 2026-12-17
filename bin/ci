@@ -1,0 +1,13 @@
+#!/usr/bin/env bash
+# Lint, format check and tests. The Biome version is pinned here.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+if command -v mise >/dev/null; then
+  biome=(mise x biome@2.5.15 -- biome)
+else
+  biome=(npx --yes @biomejs/biome@2.5.15)
+fi
+"${biome[@]}" lint --diagnostic-level=error .
+"${biome[@]}" format .
+node --test tests/*.test.mjs

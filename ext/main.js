@@ -4,18 +4,37 @@
   const TAG = '[adpeek]';
   const LS = 'adpeek.settings';
   const settings = Object.assign({ days: 28, autoMenu: true, eurPage: true }, safeJSON(localStorage.getItem(LS)) || {});
-  const save = () => { try { localStorage.setItem(LS, JSON.stringify(settings)); } catch (_) {} };
+  const save = () => {
+    try {
+      localStorage.setItem(LS, JSON.stringify(settings));
+    } catch (_) {}
+  };
 
-  function safeJSON(s) { try { return JSON.parse(s); } catch (_) { return null; } }
+  function safeJSON(s) {
+    try {
+      return JSON.parse(s);
+    } catch (_) {
+      return null;
+    }
+  }
 
   // ---------- 1. Capture the page's own RPC template (URL + headers incl. XSRF) ----------
   const X = XMLHttpRequest.prototype;
-  const oOpen = X.open, oSend = X.send, oSet = X.setRequestHeader;
-  let tpl = null, readyResolve;
+  const oOpen = X.open,
+    oSend = X.send,
+    oSet = X.setRequestHeader;
+  let tpl = null,
+    readyResolve;
   const ready = new Promise((r) => (readyResolve = r));
 
-  X.open = function (m, u) { this.__a28 = { url: String(u), h: {} }; return oOpen.apply(this, arguments); };
-  X.setRequestHeader = function (k, v) { if (this.__a28) this.__a28.h[k] = v; return oSet.apply(this, arguments); };
+  X.open = function (m, u) {
+    this.__a28 = { url: String(u), h: {} };
+    return oOpen.apply(this, arguments);
+  };
+  X.setRequestHeader = function (k, v) {
+    if (this.__a28) this.__a28.h[k] = v;
+    return oSet.apply(this, arguments);
+  };
   const toEUR = (b) => (settings.eurPage && typeof b === 'string' && b.startsWith('f.req=') ? b.split('%22GBP%22').join('%22EUR%22') : b);
   X.send = function (b) {
     const a = this.__a28;
@@ -23,7 +42,10 @@
     if (a && a.url.includes('AnjiReportingService/GetReportData')) {
       const first = !tpl;
       tpl = { url: new URL(a.url, location.href).href, headers: { ...a.h } };
-      if (first) { console.debug(TAG, 'template captured; header names:', Object.keys(tpl.headers)); readyResolve(); }
+      if (first) {
+        console.debug(TAG, 'template captured; header names:', Object.keys(tpl.headers));
+        readyResolve();
+      }
     }
     return oSend.apply(this, arguments);
   };
@@ -50,8 +72,8 @@
   const DIM = { date: [1], app: [8, 9, 11], format: [24, 25, 20, 21], adunit: [16, 17, 9, 11] };
 
   const block = (dims, metrics, [s, e]) => {
-    const b = { '2': metrics.map((k) => ({ '1': M[k][0], '3': M[k][1] })), '3': [{ '1': 1, '2': { '2': { '1': s, '2': e } }, '3': 1 }] };
-    if (dims) b['1'] = dims.map((d) => ({ '1': d }));
+    const b = { 2: metrics.map((k) => ({ 1: M[k][0], 3: M[k][1] })), 3: [{ 1: 1, 2: { 2: { 1: s, 2: e } }, 3: 1 }] };
+    if (dims) b['1'] = dims.map((d) => ({ 1: d }));
     return b;
   };
   const num = (v) => (v == null ? 0 : v['2'] != null ? Number(v['2']) : v['1'] != null ? Number(v['1']) : 0);
@@ -75,10 +97,15 @@
 
   const ymd = (d) => `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}`;
   function ranges(n) {
-    const end = new Date(); end.setHours(12, 0, 0, 0); end.setDate(end.getDate() - 1);
-    const start = new Date(end); start.setDate(end.getDate() - n + 1);
-    const pEnd = new Date(start); pEnd.setDate(start.getDate() - 1);
-    const pStart = new Date(pEnd); pStart.setDate(pEnd.getDate() - n + 1);
+    const end = new Date();
+    end.setHours(12, 0, 0, 0);
+    end.setDate(end.getDate() - 1);
+    const start = new Date(end);
+    start.setDate(end.getDate() - n + 1);
+    const pEnd = new Date(start);
+    pEnd.setDate(start.getDate() - 1);
+    const pStart = new Date(pEnd);
+    pStart.setDate(pEnd.getDate() - n + 1);
     return { cur: [ymd(start), ymd(end)], prev: [ymd(pStart), ymd(pEnd)] };
   }
 
@@ -107,14 +134,21 @@
   async function load(days) {
     const { cur, prev } = ranges(days);
     const blocks = [
-      block(null, TOT, cur), block(null, TOT, prev),
-      block(DIM.date, ['earnings'], cur), block(DIM.date, ['earnings'], prev),
-      block(DIM.app, APP, cur), block(DIM.app, APP, prev),
-      block(DIM.format, FMT, cur), block(DIM.format, FMT, prev),
-      block(DIM.adunit, UNIT, cur), block(DIM.adunit, UNIT, prev),
+      block(null, TOT, cur),
+      block(null, TOT, prev),
+      block(DIM.date, ['earnings'], cur),
+      block(DIM.date, ['earnings'], prev),
+      block(DIM.app, APP, cur),
+      block(DIM.app, APP, prev),
+      block(DIM.format, FMT, cur),
+      block(DIM.format, FMT, prev),
+      block(DIM.adunit, UNIT, cur),
+      block(DIM.adunit, UNIT, prev),
     ];
-    const payload = (cc) => ({ '1': { '1': cc, '2': 'en_US', '3': false }, '2': blocks });
-    let res, currency = 'EUR', note = 'converted by AdMob';
+    const payload = (cc) => ({ 1: { 1: cc, 2: 'en_US', 3: false }, 2: blocks });
+    let res,
+      currency = 'EUR',
+      note = 'converted by AdMob';
     try {
       res = await rpc(payload('EUR'));
     } catch (e) {
@@ -125,14 +159,20 @@
         scaleMoney(res, r.rate);
         note = `GBP × ${r.rate.toFixed(4)} (ECB ${r.date})`;
       } catch (e2) {
-        currency = 'GBP'; note = 'FX unavailable, showing GBP';
+        currency = 'GBP';
+        note = 'FX unavailable, showing GBP';
       }
     }
     const b = res['1'];
     const tot = (i) => rows(b[i], TOT)[0] || Object.fromEntries(TOT.map((k) => [k, 0]));
     const out = {
-      days, cur, prev, currency, note,
-      total: tot(0), totalPrev: tot(1),
+      days,
+      cur,
+      prev,
+      currency,
+      note,
+      total: tot(0),
+      totalPrev: tot(1),
       daily: rows(b[2], ['earnings']).sort((a, c) => a.label.localeCompare(c.label)),
       dailyPrev: rows(b[3], ['earnings']).sort((a, c) => a.label.localeCompare(c.label)),
       apps: join(rows(b[4], APP), rows(b[5], APP)),
@@ -145,16 +185,23 @@
     function scaleMoney(r, rate) {
       // money metrics: earnings (all blocks) and ecpm; their indexes per block:
       const moneyIdx = [[0, 4], [0, 4], [0], [0], [0, 2], [0, 2], [0, 2], [0, 2], [3], [3]];
-      r['1'].forEach((bl, bi) => (bl?.['1'] || []).forEach((row) => moneyIdx[bi].forEach((mi) => {
-        const v = row['2']?.[mi];
-        if (v && v['2'] != null) v['2'] = Number(v['2']) * rate;
-      })));
+      r['1'].forEach((bl, bi) =>
+        (bl?.['1'] || []).forEach((row) =>
+          moneyIdx[bi].forEach((mi) => {
+            const v = row['2']?.[mi];
+            if (v && v['2'] != null) v['2'] = Number(v['2']) * rate;
+          }),
+        ),
+      );
     }
   }
   // show rate = impressions / matched requests; worst first, ignore tiny volumes
   const MIN_MATCHED = 50;
   function showRates(units) {
-    const sr = (r) => { const m = r.requests * r.matchRate; return m > 0 ? r.impressions / m : null; };
+    const sr = (r) => {
+      const m = r.requests * r.matchRate;
+      return m > 0 ? r.impressions / m : null;
+    };
     return units
       .map((r) => ({ ...r, matched: r.requests * r.matchRate, showRate: sr(r), prevShowRate: r.prev ? sr(r.prev) : null }))
       .filter((r) => r.matched >= MIN_MATCHED && r.showRate != null)
@@ -166,8 +213,11 @@
   }
 
   // ---------- 3. UI (shadow DOM) ----------
-  let host, root, panelOpen = false, cache = {};
-  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  let host,
+    root,
+    panelOpen = false,
+    cache = {};
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
   const money = (v, cc) => new Intl.NumberFormat('it-IT', { style: 'currency', currency: cc, minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(v);
   const compact = (v) => new Intl.NumberFormat('en', { notation: 'compact', maximumFractionDigits: 1 }).format(Math.round(v));
   const pct = (v) => `${(v * 100).toFixed(2)}%`;
@@ -236,7 +286,9 @@
       <aside class="panel"><div class="body"></div></aside>`;
     document.body.appendChild(host);
     root.querySelector('.fab').onclick = () => toggle(true);
-    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && panelOpen) toggle(false); });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && panelOpen) toggle(false);
+    });
   }
 
   function toggle(open) {
@@ -260,9 +312,8 @@
       render(data);
     } catch (e) {
       console.error(TAG, e);
-      body.innerHTML = shell() + `<div class="msg err">${e.message === 'NO_TEMPLATE'
-        ? 'No session token yet. Open AdMob <b>Home</b> once (or reload this page), then try again.'
-        : 'Error: ' + esc(e.message)}</div>`;
+      body.innerHTML =
+        shell() + `<div class="msg err">${e.message === 'NO_TEMPLATE' ? 'No session token yet. Open AdMob <b>Home</b> once (or reload this page), then try again.' : 'Error: ' + esc(e.message)}</div>`;
       wire();
     }
   }
@@ -275,17 +326,35 @@
   }
 
   function wire() {
-    root.querySelectorAll('.seg button').forEach((b) => (b.onclick = () => { settings.days = +b.dataset.d; save(); refresh(); }));
+    root.querySelectorAll('.seg button').forEach(
+      (b) =>
+        (b.onclick = () => {
+          settings.days = +b.dataset.d;
+          save();
+          refresh();
+        }),
+    );
     root.querySelector('[data-c]').onclick = () => toggle(false);
     root.querySelector('[data-r]').onclick = () => refresh(true);
     const am = root.querySelector('#am');
-    if (am) am.onchange = () => { settings.autoMenu = am.checked; save(); };
+    if (am)
+      am.onchange = () => {
+        settings.autoMenu = am.checked;
+        save();
+      };
     const eu = root.querySelector('#eu');
-    if (eu) eu.onchange = () => { settings.eurPage = eu.checked; save(); location.reload(); };
+    if (eu)
+      eu.onchange = () => {
+        settings.eurPage = eu.checked;
+        save();
+        location.reload();
+      };
   }
 
   function chart(cur, prev, cc) {
-    const W = 700, H = 160, P = 8;
+    const W = 700,
+      H = 160,
+      P = 8;
     const all = [...cur, ...prev].map((r) => r.earnings);
     const max = Math.max(1e-9, ...all);
     const n = Math.max(cur.length, prev.length, 2);
@@ -304,9 +373,13 @@
     const max = Math.max(1e-9, ...rowsArr.map((r) => r.earnings));
     return `<div class="card"><h2>${title}</h2><table>
       <tr><th>Name</th><th>Earnings</th><th>Δ</th><th>Impr.</th><th>eCPM</th><th>Δ eCPM</th></tr>
-      ${rowsArr.map((r) => `<tr><td>${esc(r.label)}<div class="bar" style="width:${(100 * r.earnings / max).toFixed(1)}%"></div></td>
+      ${rowsArr
+        .map(
+          (r) => `<tr><td>${esc(r.label)}<div class="bar" style="width:${((100 * r.earnings) / max).toFixed(1)}%"></div></td>
         <td>${money(r.earnings, cc)}</td><td>${delta(r.earnings, r.prev?.earnings)}</td>
-        <td>${compact(r.impressions)}</td><td>${money(r.ecpm, cc)}</td><td>${delta(r.ecpm, r.prev?.ecpm)}</td></tr>`).join('')}
+        <td>${compact(r.impressions)}</td><td>${money(r.ecpm, cc)}</td><td>${delta(r.ecpm, r.prev?.ecpm)}</td></tr>`,
+        )
+        .join('')}
       </table></div>`;
   }
 
@@ -315,16 +388,24 @@
     return `<div class="card"><h2>Ad units · show rate (worst first)</h2>
       <div class="legend">Show rate = impressions ÷ matched requests. Units with fewer than ${MIN_MATCHED} matched requests are hidden.</div>
       <table><tr><th>Ad unit</th><th>Show rate</th><th>Δ</th><th>Matched</th><th>Impr.</th><th>Earnings</th></tr>
-      ${units.map((r) => `<tr><td>${esc(r.label)}<div class="bar ${cls(r.showRate)}" style="width:${Math.min(100, r.showRate * 100).toFixed(1)}%"></div></td>
+      ${units
+        .map(
+          (r) => `<tr><td>${esc(r.label)}<div class="bar ${cls(r.showRate)}" style="width:${Math.min(100, r.showRate * 100).toFixed(1)}%"></div></td>
         <td><span class="sr ${cls(r.showRate)}">${pct(r.showRate)}</span></td><td>${r.prevShowRate != null ? delta(r.showRate, r.prevShowRate) : '<span class="d n">new</span>'}</td>
-        <td>${compact(r.matched)}</td><td>${compact(r.impressions)}</td><td>${money(r.earnings, cc)}</td></tr>`).join('')}
+        <td>${compact(r.matched)}</td><td>${compact(r.impressions)}</td><td>${money(r.earnings, cc)}</td></tr>`,
+        )
+        .join('')}
       </table></div>`;
   }
 
   function render(data) {
-    const cc = data.currency, t = data.total, p = data.totalPrev;
+    const cc = data.currency,
+      t = data.total,
+      p = data.totalPrev;
     const kpi = (l, v, pv, cls = '') => `<div class="kpi ${cls}"><div class="l">${l}</div><div class="v">${v}</div>${delta(pv[0], pv[1])} <span class="p">prev ${pv[2]}</span></div>`;
-    root.querySelector('.body').innerHTML = shell(data) + `
+    root.querySelector('.body').innerHTML =
+      shell(data) +
+      `
       <div class="kpis">
         ${kpi('Earnings', money(t.earnings, cc), [t.earnings, p.earnings, money(p.earnings, cc)], 'hero')}
         ${kpi('Requests', compact(t.requests), [t.requests, p.requests, compact(p.requests)])}
@@ -354,7 +435,11 @@
         for (let j = 0; j < 20; j++) {
           await new Promise((r) => setTimeout(r, 150));
           const opt = [...document.querySelectorAll('[role=option], material-select-dropdown-item')].find((o) => /last 28 days/i.test(o.textContent || ''));
-          if (opt) { opt.click(); console.debug(TAG, 'home menu set to 28 days'); return; }
+          if (opt) {
+            opt.click();
+            console.debug(TAG, 'home menu set to 28 days');
+            return;
+          }
         }
         return;
       }
@@ -365,22 +450,34 @@
   // ---------- 5. Page in EUR: values already EUR via request rewrite; swap the £ symbol ----------
   function swapSymbols(node) {
     const w = document.createTreeWalker(node, NodeFilter.SHOW_TEXT);
-    for (let n; (n = w.nextNode());) if (n.nodeValue.includes('£')) n.nodeValue = n.nodeValue.split('£').join('€');
+    for (let n; (n = w.nextNode()); ) if (n.nodeValue.includes('£')) n.nodeValue = n.nodeValue.split('£').join('€');
   }
   function watchSymbols() {
     if (!settings.eurPage) return;
     swapSymbols(document.body);
     new MutationObserver((ms) => {
       for (const m of ms) {
-        if (m.type === 'characterData') { if (m.target.nodeValue.includes('£')) m.target.nodeValue = m.target.nodeValue.split('£').join('€'); }
-        else m.addedNodes.forEach((n) => n.nodeType === 3 ? n.nodeValue.includes('£') && (n.nodeValue = n.nodeValue.split('£').join('€')) : n.nodeType === 1 && n !== host && swapSymbols(n));
+        if (m.type === 'characterData') {
+          if (m.target.nodeValue.includes('£')) m.target.nodeValue = m.target.nodeValue.split('£').join('€');
+        } else m.addedNodes.forEach((n) => (n.nodeType === 3 ? n.nodeValue.includes('£') && (n.nodeValue = n.nodeValue.split('£').join('€')) : n.nodeType === 1 && n !== host && swapSymbols(n)));
       }
     }).observe(document.body, { childList: true, subtree: true, characterData: true });
   }
 
   // ---------- boot ----------
-  const boot = () => { mount(); watchSymbols(); autoMenu(); };
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
+  const boot = () => {
+    mount();
+    watchSymbols();
+    autoMenu();
+  };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
   window.addEventListener('hashchange', autoMenu);
-  window.__adpeek = { load, ranges, get tpl() { return tpl; } }; // debug hook
+  window.__adpeek = {
+    load,
+    ranges,
+    get tpl() {
+      return tpl;
+    },
+  }; // debug hook
 })();
