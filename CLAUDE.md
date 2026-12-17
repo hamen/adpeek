@@ -28,7 +28,4 @@ Response values: `{"2": double}` or `{"1": "int string"}`; dimension values in `
   Debug hook: `window.__adpeek.load(28)`.
 
 ## Open tasks
-- Icon: replace the placeholder (`docs/icon.svg` → `ext/icons/icon{16,32,48,128}.png`) with one made with Grok
-  (prompt: rounded square, blue #1a73e8 → purple #7b1fa2 gradient, white magnifying glass with a "€" in the lens,
-  flat, no text, 1024×1024). Save source as `docs/icon-grok.png`, then resize.
 - Ideas: country table (dims 6/7), CSV export, currency selector (not only EUR).
