@@ -1,10 +1,21 @@
-# AdMob EUR Dashboard
+# AdPeek
 
-Chrome extension (MV3) for AdMob:
+A sharper view of your AdMob account. Chrome extension (MV3).
+
+> Unofficial. Not affiliated with or endorsed by Google. AdMob is a trademark of Google LLC.
+> It uses AdMob's internal web API, which can change without notice.
+
+## Features
 
 - Shows the whole AdMob site in EUR (rewrites the currency in AdMob's own reporting RPC; swaps £ → €).
 - Sets the Home date menu to "Last 28 days vs previous 28 days".
 - Adds a dashboard panel (7 / 28 / 90 days vs previous period): KPIs, daily earnings chart, apps, networks & formats.
+- Ad unit show-rate audit (impressions ÷ matched requests), worst first, to spot misconfigured ad units.
+
+## Privacy
+
+AdPeek runs only on `admob.google.com`. It sends no data anywhere: it calls AdMob with your own browser session.
+The only external call is the GBP→EUR rate from frankfurter.dev (ECB data), as a fallback when AdMob rejects EUR.
 
 ## Install
 
@@ -33,6 +44,8 @@ Request body: `f.req=<JSON>`:
 | date / week / month | 1 / 2 / 3 |
 | country code / name | 6 / 7 |
 | app id / name / platform | 8 / 9 / 11 |
+| ad unit id / name | 16 / 17 |
+| ad source | 15 |
 | consent status | 13 |
 | network & format | 24, 25, 20, 21 |
 
@@ -44,4 +57,6 @@ Request body: `f.req=<JSON>`:
 | matchRate | 17 |
 | ecpm | 12 |
 
-Internal API: it can change without notice.
+## License
+
+MIT

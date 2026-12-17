@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
-  "name": "AdMob EUR Dashboard",
-  "version": "0.3.0",
-  "description": "28-day vs previous-28-day AdMob dashboard in EUR, from AdMob's own reporting RPC.",
+  "name": "AdPeek",
+  "version": "0.4.0",
+  "description": "A sharper view of your AdMob account: EUR everywhere, 28-day default, show-rate audit. Unofficial.",
   "permissions": [],
   "host_permissions": [
     "https://admob.google.com/*",

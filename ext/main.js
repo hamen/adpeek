@@ -1,8 +1,8 @@
 // AdMob EUR Dashboard — runs in the page (MAIN world) at document_start.
 (() => {
   'use strict';
-  const TAG = '[admob28]';
-  const LS = 'admob28.settings';
+  const TAG = '[adpeek]';
+  const LS = 'adpeek.settings';
   const settings = Object.assign({ days: 28, autoMenu: true, eurPage: true }, safeJSON(localStorage.getItem(LS)) || {});
   const save = () => { try { localStorage.setItem(LS, JSON.stringify(settings)); } catch (_) {} };
 
@@ -88,12 +88,12 @@
     fxCache = new Promise((resolve, reject) => {
       const id = Math.random().toString(36).slice(2);
       const on = (e) => {
-        if (e.source !== window || e.data?.src !== 'admob28-ext' || e.data.id !== id) return;
+        if (e.source !== window || e.data?.src !== 'adpeek-ext' || e.data.id !== id) return;
         window.removeEventListener('message', on);
         e.data.rate ? resolve(e.data) : reject(new Error(e.data.error || 'fx failed'));
       };
       window.addEventListener('message', on);
-      window.postMessage({ src: 'admob28-page', id, type: 'fx' }, '*');
+      window.postMessage({ src: 'adpeek-page', id, type: 'fx' }, '*');
     });
     fxCache.catch(() => (fxCache = null));
     return fxCache;
@@ -229,7 +229,7 @@
   function mount() {
     if (host || !document.body) return;
     host = document.createElement('div');
-    host.id = 'admob28-host';
+    host.id = 'adpeek-host';
     root = host.attachShadow({ mode: 'open' });
     root.innerHTML = `<style>${CSS}</style>
       <button class="fab" title="AdMob EUR dashboard">€ ${settings.days}d</button>
@@ -382,5 +382,5 @@
   const boot = () => { mount(); watchSymbols(); autoMenu(); };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
   window.addEventListener('hashchange', autoMenu);
-  window.__admob28 = { load, ranges, get tpl() { return tpl; } }; // debug hook
+  window.__adpeek = { load, ranges, get tpl() { return tpl; } }; // debug hook
 })();
