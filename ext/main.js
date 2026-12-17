@@ -516,12 +516,12 @@
   function putCard(last, name, value, title) {
     let el = last.parentElement.querySelector('[data-adpeek="projection-card"]');
     if (!el) {
+      if (!last.querySelector('.label-value')) return; // AdMob still fills the card
       el = last.cloneNode(true);
       el.dataset.adpeek = 'projection-card';
       const style = document.createElement('style');
       style.textContent = CARD_CSS;
       el.append(style);
-      last.after(el);
     }
     const set = (sel, text) => {
       const e = el.querySelector(sel);
@@ -530,6 +530,7 @@
     set('.label-name', name);
     set('.label-value', value);
     if (el.title !== title) el.title = title;
+    if (last.nextElementSibling !== el) last.after(el); // new, or AdMob redrew the row
   }
 
   function renderHome() {

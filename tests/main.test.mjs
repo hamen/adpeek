@@ -83,7 +83,7 @@ test('Home: adds each element once, and removes the change when there is none', 
   // The "Last month" card: its clone has its own label and value.
   const row = { querySelector: (sel) => nodes.get(sel) };
   const scorecard = (name, value) => {
-    const parts = { '.label-name': { textContent: name }, '.label-value': { textContent: value } };
+    const parts = { '.label-name': { textContent: name }, '.label-value': value && { textContent: value } };
     return {
       parentElement: row,
       dataset: {},
@@ -92,10 +92,15 @@ test('Home: adds each element once, and removes the change when there is none', 
       querySelector: (sel) => parts[sel],
       append() {},
       cloneNode: () => scorecard(name, value),
-      after: (el) => nodes.set(`[data-adpeek="${el.dataset.adpeek}"]`, el),
+      after(el) {
+        moves++;
+        this.nextElementSibling = el;
+        nodes.set(`[data-adpeek="${el.dataset.adpeek}"]`, el);
+      },
     };
   };
-  const lastMonth = scorecard('Last month', '€150');
+  let moves = 0;
+  let lastMonth = scorecard('Last month', null); // AdMob has not filled it yet
   let created = 0;
   const document = {
     querySelectorAll: (sel) => (sel.startsWith('acx') ? [card('This month so far'), { textContent: 'Last month', closest: () => lastMonth }] : [card('Estimated earnings')]),
@@ -111,7 +116,11 @@ test('Home: adds each element once, and removes the change when there is none', 
   });
   pageCall('f.req=%7B%7D');
   await adpeek.tickHome();
+  assert.equal(nodes.has('[data-adpeek="projection-card"]'), false);
+  lastMonth = scorecard('Last month', '€150');
   await adpeek.tickHome();
+  await adpeek.tickHome();
+  assert.equal(moves, 1);
   assert.equal(created, 3); // change, projection line, style of the projection card
   assert.equal(nodes.get('[data-adpeek="mtd"]').textContent, '▲ 100%');
   assert.match(nodes.get('[data-adpeek="mtd"]').title, /1–16 Dec vs 1–16 Nov/);
@@ -120,6 +129,9 @@ test('Home: adds each element once, and removes the change when there is none', 
   assert.equal(added.parts['.label-name'].textContent, 'Dec projection');
   assert.equal(added.parts['.label-value'].textContent, '€310');
   assert.equal(lastMonth.parts['.label-value'].textContent, '€150');
+  lastMonth = scorecard('Last month', '€150'); // AdMob redraws its own cards
+  await adpeek.tickHome();
+  assert.equal(lastMonth.nextElementSibling, added);
 
   clock.now = '2027-01-01T10:00:00'; // the tab stays open into a new month
   days = { ...fill('202612', 1, 31, 10), 20270101: 1 };
