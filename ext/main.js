@@ -47,7 +47,7 @@
 
   // ---------- 2. Query building / parsing ----------
   const M = { earnings: [11, 'publisherEarnings'], requests: [15, 'requests'], impressions: [2, 'impressions'], matchRate: [17, 'matchRate'], ecpm: [12, 'ecpm'] };
-  const DIM = { date: [1], app: [8, 9, 11], format: [24, 25, 20, 21] };
+  const DIM = { date: [1], app: [8, 9, 11], format: [24, 25, 20, 21], adunit: [16, 17, 9, 11] };
 
   const block = (dims, metrics, [s, e]) => {
     const b = { '2': metrics.map((k) => ({ '1': M[k][0], '3': M[k][1] })), '3': [{ '1': 1, '2': { '2': { '1': s, '2': e } }, '3': 1 }] };
@@ -102,6 +102,7 @@
   const TOT = ['earnings', 'requests', 'impressions', 'matchRate', 'ecpm'];
   const APP = ['earnings', 'impressions', 'ecpm'];
   const FMT = ['earnings', 'impressions', 'ecpm'];
+  const UNIT = ['requests', 'matchRate', 'impressions', 'earnings'];
 
   async function load(days) {
     const { cur, prev } = ranges(days);
@@ -110,6 +111,7 @@
       block(DIM.date, ['earnings'], cur), block(DIM.date, ['earnings'], prev),
       block(DIM.app, APP, cur), block(DIM.app, APP, prev),
       block(DIM.format, FMT, cur), block(DIM.format, FMT, prev),
+      block(DIM.adunit, UNIT, cur), block(DIM.adunit, UNIT, prev),
     ];
     const payload = (cc) => ({ '1': { '1': cc, '2': 'en_US', '3': false }, '2': blocks });
     let res, currency = 'EUR', note = 'converted by AdMob';
@@ -135,18 +137,28 @@
       dailyPrev: rows(b[3], ['earnings']).sort((a, c) => a.label.localeCompare(c.label)),
       apps: join(rows(b[4], APP), rows(b[5], APP)),
       formats: join(rows(b[6], FMT), rows(b[7], FMT)),
+      units: showRates(join(rows(b[8], UNIT), rows(b[9], UNIT))),
     };
     console.debug(TAG, 'loaded', out, 'raw sample app dims:', b[4]?.['1']?.[0]?.['1']);
     return out;
 
     function scaleMoney(r, rate) {
       // money metrics: earnings (all blocks) and ecpm; their indexes per block:
-      const moneyIdx = [[0, 4], [0, 4], [0], [0], [0, 2], [0, 2], [0, 2], [0, 2]];
+      const moneyIdx = [[0, 4], [0, 4], [0], [0], [0, 2], [0, 2], [0, 2], [0, 2], [3], [3]];
       r['1'].forEach((bl, bi) => (bl?.['1'] || []).forEach((row) => moneyIdx[bi].forEach((mi) => {
         const v = row['2']?.[mi];
         if (v && v['2'] != null) v['2'] = Number(v['2']) * rate;
       })));
     }
+  }
+  // show rate = impressions / matched requests; worst first, ignore tiny volumes
+  const MIN_MATCHED = 50;
+  function showRates(units) {
+    const sr = (r) => { const m = r.requests * r.matchRate; return m > 0 ? r.impressions / m : null; };
+    return units
+      .map((r) => ({ ...r, matched: r.requests * r.matchRate, showRate: sr(r), prevShowRate: r.prev ? sr(r.prev) : null }))
+      .filter((r) => r.matched >= MIN_MATCHED && r.showRate != null)
+      .sort((a, c) => a.showRate - c.showRate);
   }
   function join(cur, prev) {
     const p = new Map(prev.map((r) => [r.key, r]));
@@ -205,6 +217,8 @@
   td:first-child{white-space:normal;max-width:300px}
   .bar{height:4px;background:#1a73e8;border-radius:2px;margin-top:4px;opacity:.8}
   .msg{padding:30px 10px;text-align:center;color:#9aa0a6}
+  .sr{font-weight:600}.sr.bad{color:#f87171}.sr.warn{color:#fbbf24}.sr.ok{color:#34d399}
+  .bar.bad{background:#f87171}.bar.warn{background:#fbbf24}.bar.ok{background:#34d399}
   .err{color:#f87171}
   .spin{width:28px;height:28px;border:3px solid #263041;border-top-color:#1a73e8;border-radius:50%;animation:s 1s linear infinite;margin:40px auto}
   @keyframes s{to{transform:rotate(360deg)}}
@@ -296,6 +310,17 @@
       </table></div>`;
   }
 
+  function unitTable(units, cc) {
+    const cls = (v) => (v < 0.5 ? 'bad' : v < 0.8 ? 'warn' : 'ok');
+    return `<div class="card"><h2>Ad units · show rate (worst first)</h2>
+      <div class="legend">Show rate = impressions ÷ matched requests. Units with fewer than ${MIN_MATCHED} matched requests are hidden.</div>
+      <table><tr><th>Ad unit</th><th>Show rate</th><th>Δ</th><th>Matched</th><th>Impr.</th><th>Earnings</th></tr>
+      ${units.map((r) => `<tr><td>${esc(r.label)}<div class="bar ${cls(r.showRate)}" style="width:${Math.min(100, r.showRate * 100).toFixed(1)}%"></div></td>
+        <td><span class="sr ${cls(r.showRate)}">${pct(r.showRate)}</span></td><td>${r.prevShowRate != null ? delta(r.showRate, r.prevShowRate) : '<span class="d n">new</span>'}</td>
+        <td>${compact(r.matched)}</td><td>${compact(r.impressions)}</td><td>${money(r.earnings, cc)}</td></tr>`).join('')}
+      </table></div>`;
+  }
+
   function render(data) {
     const cc = data.currency, t = data.total, p = data.totalPrev;
     const kpi = (l, v, pv, cls = '') => `<div class="kpi ${cls}"><div class="l">${l}</div><div class="v">${v}</div>${delta(...pv)} <span class="p">prev ${pv[2]}</span></div>`;
@@ -309,6 +334,7 @@
       </div>
       <div class="card"><h2>Daily earnings</h2>${chart(data.daily, data.dailyPrev, cc)}</div>
       ${table(data.apps, cc, 'Apps')}
+      ${unitTable(data.units, cc)}
       ${table(data.formats, cc, 'Networks & formats')}
       <footer><label><input type="checkbox" id="am" ${settings.autoMenu ? 'checked' : ''}> Set AdMob Home menu to "Last 28 days" on load</label><br>
       <label><input type="checkbox" id="eu" ${settings.eurPage ? 'checked' : ''}> Show the whole AdMob site in EUR (reloads page)</label></footer>`;
@@ -317,7 +343,8 @@
 
   // ---------- 4. Auto-select 28-day menu on AdMob Home ----------
   async function autoMenu() {
-    if (!settings.autoMenu || !location.hash.startsWith('#home')) return;
+    const onHome = location.pathname.startsWith('/v2/home') && (!location.hash || location.hash.startsWith('#home'));
+    if (!settings.autoMenu || !onHome) return;
     const find = () => [...document.querySelectorAll('button, [role=button]')].find((b) => /vs previous|vs same day/i.test(b.textContent || ''));
     for (let i = 0; i < 40; i++) {
       const btn = find();
