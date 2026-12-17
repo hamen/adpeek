@@ -23,6 +23,7 @@ your money in EUR, a 28-day default, period-over-period trends and an ad unit sh
 |---|---|
 | 💶 **EUR everywhere** | The whole AdMob site shows EUR, converted by AdMob itself (falls back to the ECB rate). |
 | 📅 **28-day default** | AdMob Home opens on "Last 28 days vs previous 28 days", not 7. |
+| 📈 **Month on Home** | "This month so far" shows the change vs the same days of last month. "Estimated earnings" shows a projection for the current month. |
 | 📊 **Dashboard panel** | 7 / 28 / 90 days vs the previous period: KPIs, daily earnings chart, all apps, all networks and formats. |
 | 🔍 **Show-rate audit** | Ad units sorted from worst to best show rate (impressions ÷ matched requests), to spot misconfigured units. |
 
@@ -79,6 +80,12 @@ Request body: `f.req=<JSON>`:
 | impressions | 2 |
 | matchRate | 17 |
 | ecpm | 12 |
+
+### Month numbers on Home
+
+- **Change vs last month** compares full days only: on 17 December it compares 1–16 December with 1–16 November.
+- **Projection** = earnings of the full days this month + the average of the last 7 full days for each day left.
+  Today counts at that average, or at its real value when that is higher.
 
 ## 📄 License
 

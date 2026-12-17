@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "AdPeek",
-  "version": "0.5.1",
+  "version": "0.6.0",
   "description": "Unofficial AdMob companion: EUR everywhere, 28-day Home default, 7/28/90-day dashboard, ad unit show-rate audit.",
   "permissions": [],
   "host_permissions": ["https://admob.google.com/*", "https://api.frankfurter.dev/*", "https://api.frankfurter.app/*"],
