@@ -8,6 +8,8 @@
   <img alt="Version" src="https://img.shields.io/github/manifest-json/v/hamen/adpeek?filename=ext%2Fmanifest.json&color=7b1fa2">
   <img alt="Vanilla JS" src="https://img.shields.io/badge/vanilla-JS-F7DF1E?logo=javascript&logoColor=black">
   <img alt="No tracking" src="https://img.shields.io/badge/tracking-none-34d399">
+  <a href="https://github.com/hamen/adpeek/commits/main"><img alt="Last commit" src="https://img.shields.io/github/last-commit/hamen/adpeek?color=1a73e8"></a>
+  <a href="https://github.com/hamen/adpeek/issues"><img alt="Open issues" src="https://img.shields.io/github/issues/hamen/adpeek?color=7b1fa2"></a>
   <a href="https://github.com/hamen/adpeek/stargazers"><img alt="Stars" src="https://img.shields.io/github/stars/hamen/adpeek?style=social"></a>
 </p>
 
