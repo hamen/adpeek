@@ -12,7 +12,9 @@ chrome.runtime.onMessage.addListener((msg, _sender, send) => {
         if (!r.ok) continue;
         const j = await r.json();
         return send({ rate: pick(j), date: j.date });
-      } catch (_) { /* next */ }
+      } catch (_) {
+        /* next */
+      }
     }
     send({ error: 'fx unavailable' });
   })();

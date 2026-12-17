@@ -4,32 +4,20 @@
   "version": "0.5.0",
   "description": "Unofficial AdMob companion: EUR everywhere, 28-day Home default, 7/28/90-day dashboard, ad unit show-rate audit.",
   "permissions": [],
-  "host_permissions": [
-    "https://admob.google.com/*",
-    "https://api.frankfurter.dev/*",
-    "https://api.frankfurter.app/*"
-  ],
+  "host_permissions": ["https://admob.google.com/*", "https://api.frankfurter.dev/*", "https://api.frankfurter.app/*"],
   "background": {
     "service_worker": "background.js"
   },
   "content_scripts": [
     {
-      "matches": [
-        "https://admob.google.com/*"
-      ],
-      "js": [
-        "main.js"
-      ],
+      "matches": ["https://admob.google.com/*"],
+      "js": ["main.js"],
       "world": "MAIN",
       "run_at": "document_start"
     },
     {
-      "matches": [
-        "https://admob.google.com/*"
-      ],
-      "js": [
-        "bridge.js"
-      ],
+      "matches": ["https://admob.google.com/*"],
+      "js": ["bridge.js"],
       "run_at": "document_start"
     }
   ],
