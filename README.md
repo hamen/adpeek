@@ -26,7 +26,7 @@ and an ad unit show-rate audit.
 |---|---|
 | 💶 **EUR everywhere** | The whole AdMob site shows EUR, converted by AdMob itself (falls back to the ECB rate). |
 | 📅 **28-day default** | AdMob Home opens on "Last 28 days vs previous 28 days", not 7. |
-| 📈 **Month on Home** | "This month so far" shows the change vs the same days of last month. "Estimated earnings" shows a projection for the current month. |
+| 📈 **Month on Home** | "This month so far" shows the change vs the same days of last month. A card after "Last month" and a line under "Estimated earnings" show a projection for the current month. |
 | 📊 **Dashboard panel** | 7 / 28 / 90 days vs the previous period: KPIs, daily earnings chart, all apps, all networks and formats. |
 | 🔍 **Show-rate audit** | Ad units sorted from worst to best show rate (impressions ÷ matched requests), to spot misconfigured units. |
 

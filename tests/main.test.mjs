@@ -80,9 +80,25 @@ test('Home: adds each element once, and removes the change when there is none', 
       return this;
     },
   });
+  // The "Last month" card: its clone has its own label and value.
+  const row = { querySelector: (sel) => nodes.get(sel) };
+  const scorecard = (name, value) => {
+    const parts = { '.label-name': { textContent: name }, '.label-value': { textContent: value } };
+    return {
+      parentElement: row,
+      dataset: {},
+      title: '',
+      parts,
+      querySelector: (sel) => parts[sel],
+      append() {},
+      cloneNode: () => scorecard(name, value),
+      after: (el) => nodes.set(`[data-adpeek="${el.dataset.adpeek}"]`, el),
+    };
+  };
+  const lastMonth = scorecard('Last month', '€150');
   let created = 0;
   const document = {
-    querySelectorAll: (sel) => [card(sel.startsWith('acx') ? 'This month so far' : 'Estimated earnings')],
+    querySelectorAll: (sel) => (sel.startsWith('acx') ? [card('This month so far'), { textContent: 'Last month', closest: () => lastMonth }] : [card('Estimated earnings')]),
     querySelector: (sel) => nodes.get(sel) && { remove: () => nodes.delete(sel) },
     createElement: () => ({ dataset: {}, style: {}, title: '', textContent: '', n: ++created }),
   };
@@ -96,14 +112,24 @@ test('Home: adds each element once, and removes the change when there is none', 
   pageCall('f.req=%7B%7D');
   await adpeek.tickHome();
   await adpeek.tickHome();
-  assert.equal(created, 2);
-  assert.equal(nodes.get('[data-adpeek="mtd"]').textContent, '▲ 100.0%');
+  assert.equal(created, 3); // change, projection line, style of the projection card
+  assert.equal(nodes.get('[data-adpeek="mtd"]').textContent, '▲ 100%');
   assert.match(nodes.get('[data-adpeek="mtd"]').title, /1–16 Dec vs 1–16 Nov/);
   assert.equal(nodes.get('[data-adpeek="projection"]').textContent, 'Dec projection: €310');
+  const added = nodes.get('[data-adpeek="projection-card"]');
+  assert.equal(added.parts['.label-name'].textContent, 'Dec projection');
+  assert.equal(added.parts['.label-value'].textContent, '€310');
+  assert.equal(lastMonth.parts['.label-value'].textContent, '€150');
 
   clock.now = '2027-01-01T10:00:00'; // the tab stays open into a new month
   days = { ...fill('202612', 1, 31, 10), 20270101: 1 };
   await adpeek.tickHome();
   assert.equal(nodes.has('[data-adpeek="mtd"]'), false);
   assert.equal(nodes.get('[data-adpeek="projection"]').textContent, 'Jan projection: €310');
+  assert.equal(added.parts['.label-name'].textContent, 'Jan projection');
+
+  clock.now = '2027-02-01T01:00:00'; // no February data yet
+  days = fill('202701', 1, 31, 10);
+  await adpeek.tickHome();
+  assert.equal(nodes.size, 0);
 });
