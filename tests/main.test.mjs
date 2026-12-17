@@ -60,6 +60,50 @@ test('month: first day has no delta, and still has a projection', async () => {
 
 test('month: a shorter previous month is compared in full', async () => {
   const { stats } = await month('2026-03-31T10:00:00', { ...fill('202602', 1, 28, 10), ...fill('202603', 1, 30, 10), 20260331: 10 });
-  assert.equal(stats.prevDays, 28);
+  assert.equal(stats.sameDays, 28);
+  assert.equal(stats.delta, 0); // 1-28 March vs 1-28 February
   assert.equal(stats.projection, 310);
+});
+
+test('month: first day without data shows nothing, not the old month', async () => {
+  const { stats } = await month('2026-12-01T01:00:00', fill('202611', 1, 30, 10));
+  assert.equal(stats, null);
+});
+
+test('Home: adds each element once, and removes the change when there is none', async () => {
+  const nodes = new Map();
+  const card = (text) => ({
+    textContent: text,
+    querySelector: (sel) => nodes.get(sel),
+    append: (el) => nodes.set(`[data-adpeek="${el.dataset.adpeek}"]`, el),
+    closest() {
+      return this;
+    },
+  });
+  let created = 0;
+  const document = {
+    querySelectorAll: (sel) => [card(sel.startsWith('acx') ? 'This month so far' : 'Estimated earnings')],
+    querySelector: (sel) => nodes.get(sel) && { remove: () => nodes.delete(sel) },
+    createElement: () => ({ dataset: {}, style: {}, title: '', textContent: '', n: ++created }),
+  };
+  const clock = { now: '2026-12-17T10:00:00' };
+  let days = { ...fill('202611', 1, 30, 5), ...fill('202612', 1, 17, 10) };
+  const { adpeek, pageCall } = loadMain({
+    clock,
+    document,
+    respond: () => ({ 1: [{ 1: Object.entries(days).map(([d, v]) => ({ 1: [{ 1: d }], 2: [{ 2: v }] })) }] }),
+  });
+  pageCall('f.req=%7B%7D');
+  await adpeek.tickHome();
+  await adpeek.tickHome();
+  assert.equal(created, 2);
+  assert.equal(nodes.get('[data-adpeek="mtd"]').textContent, '▲ 100.0%');
+  assert.match(nodes.get('[data-adpeek="mtd"]').title, /1–16 Dec vs 1–16 Nov/);
+  assert.equal(nodes.get('[data-adpeek="projection"]').textContent, 'Dec projection: €310');
+
+  clock.now = '2027-01-01T10:00:00'; // the tab stays open into a new month
+  days = { ...fill('202612', 1, 31, 10), 20270101: 1 };
+  await adpeek.tickHome();
+  assert.equal(nodes.has('[data-adpeek="mtd"]'), false);
+  assert.equal(nodes.get('[data-adpeek="projection"]').textContent, 'Jan projection: €310');
 });

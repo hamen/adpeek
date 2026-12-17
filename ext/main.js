@@ -457,20 +457,22 @@
     // No data for the local date yet: the reporting day (often Pacific time) is still yesterday.
     const today = byDay.has(ymd(now)) ? addDays(now, 0) : addDays(now, -1);
     const first = addDays(today, 1 - today.getDate());
+    // First day of the month without data: AdMob still reports the old month, so show nothing.
+    if (today.getMonth() !== now.getMonth()) return null;
     const daysIn = (d) => new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate();
     const fullDays = today.getDate() - 1;
     const prevFirst = new Date(first.getFullYear(), first.getMonth() - 1, 1, 12);
-    const prevDays = Math.min(fullDays, daysIn(prevFirst));
+    const sameDays = Math.min(fullDays, daysIn(prevFirst)); // e.g. 30 March vs 28 days of February
     const mtd = sum(first, fullDays);
-    const prevMtd = sum(prevFirst, prevDays);
+    const prevMtd = sum(prevFirst, sameDays);
     const avg = sum(addDays(today, -7), 7) / 7;
     const daysAfterToday = daysIn(today) - today.getDate();
     return {
       today,
       prevFirst,
-      prevDays,
+      sameDays,
       avg,
-      delta: prevMtd > 0 ? (mtd - prevMtd) / prevMtd : null,
+      delta: prevMtd > 0 ? (sum(first, sameDays) - prevMtd) / prevMtd : null,
       projection: mtd + Math.max(get(today), avg) + avg * daysAfterToday,
     };
   }
@@ -481,7 +483,8 @@
     const currency = settings.eurPage ? 'EUR' : 'GBP'; // same currency as the page
     const res = await rpc(request(currency, [block(DIM.date, ['earnings'], [ymd(start), ymd(now)])]));
     const byDay = new Map(rows(res['1'][0], ['earnings']).map((r) => [r.label, r.earnings]));
-    return { currency, ...monthStats(byDay, now) };
+    const stats = monthStats(byDay, now);
+    return stats && { currency, ...stats };
   }
 
   const isHome = () => location.pathname.startsWith('/v2/home') && (!location.hash || location.hash.startsWith('#home'));
@@ -496,14 +499,20 @@
       el.dataset.adpeek = id;
       parent.append(el);
     }
-    if (el.textContent !== text) el.textContent = text;
-    el.style.cssText = css;
-    el.title = title;
+    // Write only on change: a new title closes the tooltip that the user reads.
+    if (el.textContent !== text || el.title !== title) {
+      el.textContent = text;
+      el.style.cssText = css;
+      el.title = title;
+    }
   }
+  const drop = (id) => document.querySelector(`[data-adpeek="${id}"]`)?.remove();
 
   function renderHome() {
     const named = (sel, name) => [...document.querySelectorAll(sel)].find((e) => e.textContent.trim().startsWith(name));
     const mon = (d) => d.toLocaleDateString('en', { month: 'short' });
+    if (month?.delta == null) drop('mtd');
+    if (!month) return drop('projection');
     const label = named('acx-scorecard .label-name', 'This month so far');
     if (label && month.delta != null) {
       const d = month.delta;
@@ -516,7 +525,7 @@
         'span',
         css,
         `${flat ? '•' : d > 0 ? '▲' : '▼'} ${Math.abs(d * 100).toFixed(1)}%`,
-        `AdPeek: full days only, ${range(month.today, month.today.getDate() - 1)} vs ${range(month.prevFirst, month.prevDays)}`,
+        `AdPeek: full days only, ${range(month.today, month.sameDays)} vs ${range(month.prevFirst, month.sameDays)}`,
       );
     }
     const name = named('admob-scorecard .scorecard-name', 'Estimated earnings');
@@ -545,7 +554,7 @@
         console.warn(TAG, 'month stats failed:', e.message);
       }
     }
-    if (month) renderHome();
+    if (isHome()) renderHome(); // the user can leave Home during the request
   }
 
   // ---------- 6. Page in EUR: values already EUR via request rewrite; swap the £ symbol ----------
@@ -578,6 +587,7 @@
   window.__adpeek = {
     load,
     loadMonth,
+    tickHome,
     ranges,
     get tpl() {
       return tpl;

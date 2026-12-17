@@ -4,8 +4,9 @@ import vm from 'node:vm';
 
 const code = readFileSync(new URL('../ext/main.js', import.meta.url), 'utf8');
 
-// now: local date string used as "today"; respond(payload) returns the RPC response object.
-export function loadMain({ now, respond } = {}) {
+// now: local date string used as "today" (or clock.now, to change it later);
+// respond(payload) returns the RPC response object; document: extra fake DOM methods.
+export function loadMain({ now, respond, document, clock = { now } } = {}) {
   const sent = [];
   class FakeXHR {
     open(_method, url) {
@@ -23,7 +24,10 @@ export function loadMain({ now, respond } = {}) {
   }
   class FakeDate extends Date {
     constructor(...args) {
-      super(...(args.length || !now ? args : [now]));
+      super(...(args.length || !clock.now ? args : [clock.now]));
+    }
+    static now() {
+      return new FakeDate().getTime();
     }
   }
   const context = {
@@ -34,7 +38,7 @@ export function loadMain({ now, respond } = {}) {
     Intl,
     localStorage: { getItem: () => null, setItem() {} },
     location: { href: 'https://admob.google.com/v2/home', pathname: '/v2/home', hash: '' },
-    document: { readyState: 'loading', addEventListener() {} },
+    document: { readyState: 'loading', addEventListener() {}, ...document },
     addEventListener() {},
   };
   context.window = context;
