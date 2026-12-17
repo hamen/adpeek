@@ -1,0 +1,26 @@
+{
+  "manifest_version": 3,
+  "name": "AdMob EUR Dashboard",
+  "version": "0.2.0",
+  "description": "28-day vs previous-28-day AdMob dashboard in EUR, from AdMob's own reporting RPC.",
+  "permissions": [],
+  "host_permissions": [
+    "https://admob.google.com/*",
+    "https://api.frankfurter.dev/*",
+    "https://api.frankfurter.app/*"
+  ],
+  "background": { "service_worker": "background.js" },
+  "content_scripts": [
+    {
+      "matches": ["https://admob.google.com/*"],
+      "js": ["main.js"],
+      "world": "MAIN",
+      "run_at": "document_start"
+    },
+    {
+      "matches": ["https://admob.google.com/*"],
+      "js": ["bridge.js"],
+      "run_at": "document_start"
+    }
+  ]
+}
