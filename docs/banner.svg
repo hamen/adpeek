@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="360" viewBox="0 0 1280 360">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0b0f17"/><stop offset="1" stop-color="#151b2b"/></linearGradient>
+    <linearGradient id="hero" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1a73e8"/><stop offset="1" stop-color="#7b1fa2"/></linearGradient>
+    <linearGradient id="area" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1a73e8" stop-opacity=".45"/><stop offset="1" stop-color="#1a73e8" stop-opacity="0"/></linearGradient>
+    <radialGradient id="glow" cx=".78" cy=".35" r=".5"><stop offset="0" stop-color="#7b1fa2" stop-opacity=".35"/><stop offset="1" stop-color="#7b1fa2" stop-opacity="0"/></radialGradient>
+  </defs>
+  <rect width="1280" height="360" rx="24" fill="url(#bg)"/>
+  <rect width="1280" height="360" rx="24" fill="url(#glow)"/>
+  <!-- logo -->
+  <g transform="translate(72,92)">
+    <rect width="88" height="88" rx="22" fill="url(#hero)"/>
+    <circle cx="40" cy="40" r="20" fill="none" stroke="#fff" stroke-width="7"/>
+    <line x1="54" y1="54" x2="70" y2="70" stroke="#fff" stroke-width="8" stroke-linecap="round"/>
+    <text x="40" y="48" text-anchor="middle" font-family="Segoe UI,Roboto,Helvetica,Arial,sans-serif" font-size="22" font-weight="700" fill="#fff">€</text>
+  </g>
+  <text x="182" y="152" font-family="Segoe UI,Roboto,Helvetica,Arial,sans-serif" font-size="64" font-weight="700" fill="#fff">AdPeek</text>
+  <text x="74" y="230" font-family="Segoe UI,Roboto,Helvetica,Arial,sans-serif" font-size="26" fill="#c8ccd4">A sharper view of your AdMob account.</text>
+  <text x="74" y="270" font-family="Segoe UI,Roboto,Helvetica,Arial,sans-serif" font-size="19" fill="#8b93a3">EUR everywhere · 28-day default</text>
+  <text x="74" y="298" font-family="Segoe UI,Roboto,Helvetica,Arial,sans-serif" font-size="19" fill="#8b93a3">7/28/90-day trends · show-rate audit</text>
+  <!-- mini dashboard -->
+  <g transform="translate(720,56)" font-family="Segoe UI,Roboto,Helvetica,Arial,sans-serif">
+    <rect width="488" height="248" rx="18" fill="#10151f" stroke="#232b3b"/>
+    <rect x="18" y="18" width="140" height="74" rx="12" fill="url(#hero)"/>
+    <text x="32" y="42" font-size="11" fill="#e3e7ff" letter-spacing="1">EARNINGS</text>
+    <text x="32" y="70" font-size="24" font-weight="700" fill="#fff">1.284 €</text>
+    <text x="32" y="86" font-size="11" fill="#bbf7d0">▲ 24.6%</text>
+    <rect x="170" y="18" width="140" height="74" rx="12" fill="#171c26"/>
+    <text x="184" y="42" font-size="11" fill="#9aa0a6" letter-spacing="1">ECPM</text>
+    <text x="184" y="70" font-size="24" font-weight="700" fill="#e8eaed">4,85 €</text>
+    <text x="184" y="86" font-size="11" fill="#34d399">▲ 12.1%</text>
+    <rect x="322" y="18" width="148" height="74" rx="12" fill="#171c26"/>
+    <text x="336" y="42" font-size="11" fill="#9aa0a6" letter-spacing="1">SHOW RATE</text>
+    <text x="336" y="70" font-size="24" font-weight="700" fill="#f87171">16.0%</text>
+    <text x="336" y="86" font-size="11" fill="#f87171">▼ check ad unit</text>
+    <path d="M18,228 L18,190 L58,176 L98,186 L138,150 L178,168 L218,138 L258,152 L298,124 L338,140 L378,112 L418,128 L470,104 L470,228 Z" fill="url(#area)"/>
+    <polyline points="18,200 58,196 98,204 138,184 178,192 218,176 258,186 298,170 338,178 378,164 418,172 470,160" fill="none" stroke="#5f6673" stroke-width="2" stroke-dasharray="6 5"/>
+    <polyline points="18,190 58,176 98,186 138,150 178,168 218,138 258,152 298,124 338,140 378,112 418,128 470,104" fill="none" stroke="#1a73e8" stroke-width="3" stroke-linejoin="round"/>
+  </g>
+</svg>

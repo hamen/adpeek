@@ -169,7 +169,7 @@
   let host, root, panelOpen = false, cache = {};
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const money = (v, cc) => new Intl.NumberFormat('it-IT', { style: 'currency', currency: cc, minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(v);
-  const compact = (v) => new Intl.NumberFormat('en', { notation: 'compact', maximumFractionDigits: 1 }).format(v);
+  const compact = (v) => new Intl.NumberFormat('en', { notation: 'compact', maximumFractionDigits: 1 }).format(Math.round(v));
   const pct = (v) => `${(v * 100).toFixed(2)}%`;
   const fmtDate = (s) => `${s.slice(6, 8)}/${s.slice(4, 6)}`;
   function delta(c, p, invert) {
@@ -268,7 +268,7 @@
   }
 
   function shell(data) {
-    return `<header><h1>AdMob · last ${settings.days} days</h1>
+    return `<header><h1>AdPeek · last ${settings.days} days</h1>
       <div class="seg">${[7, 28, 90].map((n) => `<button data-d="${n}" class="${n === settings.days ? 'on' : ''}">${n}d</button>`).join('')}</div>
       <button class="x" data-r title="Refresh">⟳</button><button class="x" data-c title="Close">×</button></header>
       <div class="sub">${data ? `${fmtDate(data.cur[0])}–${fmtDate(data.cur[1])} vs ${fmtDate(data.prev[0])}–${fmtDate(data.prev[1])} · ${esc(data.currency)} (${esc(data.note)})` : 'Loading…'}</div>`;
@@ -323,7 +323,7 @@
 
   function render(data) {
     const cc = data.currency, t = data.total, p = data.totalPrev;
-    const kpi = (l, v, pv, cls = '') => `<div class="kpi ${cls}"><div class="l">${l}</div><div class="v">${v}</div>${delta(...pv)} <span class="p">prev ${pv[2]}</span></div>`;
+    const kpi = (l, v, pv, cls = '') => `<div class="kpi ${cls}"><div class="l">${l}</div><div class="v">${v}</div>${delta(pv[0], pv[1])} <span class="p">prev ${pv[2]}</span></div>`;
     root.querySelector('.body').innerHTML = shell(data) + `
       <div class="kpis">
         ${kpi('Earnings', money(t.earnings, cc), [t.earnings, p.earnings, money(p.earnings, cc)], 'hero')}

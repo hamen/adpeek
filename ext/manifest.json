@@ -1,26 +1,43 @@
 {
   "manifest_version": 3,
   "name": "AdPeek",
-  "version": "0.4.0",
-  "description": "A sharper view of your AdMob account: EUR everywhere, 28-day default, show-rate audit. Unofficial.",
+  "version": "0.5.0",
+  "description": "Unofficial AdMob companion: EUR everywhere, 28-day Home default, 7/28/90-day dashboard, ad unit show-rate audit.",
   "permissions": [],
   "host_permissions": [
     "https://admob.google.com/*",
     "https://api.frankfurter.dev/*",
     "https://api.frankfurter.app/*"
   ],
-  "background": { "service_worker": "background.js" },
+  "background": {
+    "service_worker": "background.js"
+  },
   "content_scripts": [
     {
-      "matches": ["https://admob.google.com/*"],
-      "js": ["main.js"],
+      "matches": [
+        "https://admob.google.com/*"
+      ],
+      "js": [
+        "main.js"
+      ],
       "world": "MAIN",
       "run_at": "document_start"
     },
     {
-      "matches": ["https://admob.google.com/*"],
-      "js": ["bridge.js"],
+      "matches": [
+        "https://admob.google.com/*"
+      ],
+      "js": [
+        "bridge.js"
+      ],
       "run_at": "document_start"
     }
-  ]
+  ],
+  "icons": {
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "homepage_url": "https://github.com/hamen/adpeek"
 }

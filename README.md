@@ -1,30 +1,53 @@
-# AdPeek
+<p align="center">
+  <img src="docs/banner.png" alt="AdPeek — a sharper view of your AdMob account" width="100%">
+</p>
 
-A sharper view of your AdMob account. Chrome extension (MV3).
+<p align="center">
+  <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/github/license/hamen/adpeek?color=1a73e8"></a>
+  <img alt="Manifest V3" src="https://img.shields.io/badge/Chrome-Manifest%20V3-4285F4?logo=googlechrome&logoColor=white">
+  <img alt="Version" src="https://img.shields.io/github/manifest-json/v/hamen/adpeek?filename=ext%2Fmanifest.json&color=7b1fa2">
+  <img alt="Vanilla JS" src="https://img.shields.io/badge/vanilla-JS-F7DF1E?logo=javascript&logoColor=black">
+  <img alt="No tracking" src="https://img.shields.io/badge/tracking-none-34d399">
+  <a href="https://github.com/hamen/adpeek/stargazers"><img alt="Stars" src="https://img.shields.io/github/stars/hamen/adpeek?style=social"></a>
+</p>
+
+**AdPeek** is a Chrome extension that gives the AdMob console the views it is missing:
+your money in EUR, a 28-day default, period-over-period trends and an ad unit show-rate audit.
 
 > Unofficial. Not affiliated with or endorsed by Google. AdMob is a trademark of Google LLC.
-> It uses AdMob's internal web API, which can change without notice.
+> AdPeek uses AdMob's internal web API, which can change without notice.
 
-## Features
+## ✨ Features
 
-- Shows the whole AdMob site in EUR (rewrites the currency in AdMob's own reporting RPC; swaps £ → €).
-- Sets the Home date menu to "Last 28 days vs previous 28 days".
-- Adds a dashboard panel (7 / 28 / 90 days vs previous period): KPIs, daily earnings chart, apps, networks & formats.
-- Ad unit show-rate audit (impressions ÷ matched requests), worst first, to spot misconfigured ad units.
+| | |
+|---|---|
+| 💶 **EUR everywhere** | The whole AdMob site shows EUR, converted by AdMob itself (falls back to the ECB rate). |
+| 📅 **28-day default** | AdMob Home opens on "Last 28 days vs previous 28 days", not 7. |
+| 📊 **Dashboard panel** | 7 / 28 / 90 days vs the previous period: KPIs, daily earnings chart, all apps, all networks and formats. |
+| 🔍 **Show-rate audit** | Ad units sorted from worst to best show rate (impressions ÷ matched requests), to spot misconfigured units. |
 
-## Privacy
+<p align="center">
+  <img src="docs/panel.png" alt="AdPeek dashboard panel (demo data)" width="560"><br>
+  <sub>Dashboard panel with fictional demo data.</sub>
+</p>
 
-AdPeek runs only on `admob.google.com`. It sends no data anywhere: it calls AdMob with your own browser session.
-The only external call is the GBP→EUR rate from frankfurter.dev (ECB data), as a fallback when AdMob rejects EUR.
+## 🚀 Install
 
-## Install
+1. Clone the repo: `git clone https://github.com/hamen/adpeek.git`
+2. Open `chrome://extensions` and turn on **Developer mode**.
+3. Click **Load unpacked** and select the `ext/` folder.
+4. Open [AdMob](https://admob.google.com) and click the **€ 28d** button at the bottom right.
 
-1. `chrome://extensions` → Developer mode → **Load unpacked** → select `ext/`.
-2. Reload AdMob.
+To update: `git pull`, then click reload on the extension.
 
-After a code change: click reload on the extension, then reload AdMob.
+## 🔒 Privacy
 
-## How it works
+AdPeek runs only on `admob.google.com`. It has no backend, no analytics and no tracking:
+it calls AdMob with your own browser session, and your data stays in your browser.
+The only external call is the GBP→EUR rate from [frankfurter.dev](https://frankfurter.dev) (ECB data),
+and only when AdMob rejects EUR.
+
+## 🛠️ How it works
 
 `ext/main.js` runs in the page (MAIN world). It wraps `XMLHttpRequest` to copy the URL and headers
 (including `X-Framework-Xsrf-Token`) of the page's own
@@ -57,6 +80,6 @@ Request body: `f.req=<JSON>`:
 | matchRate | 17 |
 | ecpm | 12 |
 
-## License
+## 📄 License
 
-MIT
+[MIT](LICENSE)
