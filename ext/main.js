@@ -76,6 +76,7 @@
     if (dims) b['1'] = dims.map((d) => ({ 1: d }));
     return b;
   };
+  const request = (cc, blocks) => ({ 1: { 1: cc, 2: 'en_US', 3: false }, 2: blocks });
   const num = (v) => (v == null ? 0 : v['2'] != null ? Number(v['2']) : v['1'] != null ? Number(v['1']) : 0);
   const strings = (o, out = []) => {
     if (typeof o === 'string') out.push(o);
@@ -145,7 +146,7 @@
       block(DIM.adunit, UNIT, cur),
       block(DIM.adunit, UNIT, prev),
     ];
-    const payload = (cc) => ({ 1: { 1: cc, 2: 'en_US', 3: false }, 2: blocks });
+    const payload = (cc) => request(cc, blocks);
     let res,
       currency = 'EUR',
       note = 'converted by AdMob';
@@ -424,8 +425,7 @@
 
   // ---------- 4. Auto-select 28-day menu on AdMob Home ----------
   async function autoMenu() {
-    const onHome = location.pathname.startsWith('/v2/home') && (!location.hash || location.hash.startsWith('#home'));
-    if (!settings.autoMenu || !onHome) return;
+    if (!settings.autoMenu || !isHome()) return;
     const find = () => [...document.querySelectorAll('button, [role=button]')].find((b) => /vs previous|vs same day/i.test(b.textContent || ''));
     for (let i = 0; i < 40; i++) {
       const btn = find();
@@ -447,7 +447,108 @@
     }
   }
 
-  // ---------- 5. Page in EUR: values already EUR via request rewrite; swap the £ symbol ----------
+  // ---------- 5. Home cards: month-to-date delta and end-of-month projection ----------
+  const addDays = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n, 12);
+
+  // byDay: Map of yyyymmdd -> earnings, from the first day of the previous month up to now.
+  function monthStats(byDay, now) {
+    const get = (d) => byDay.get(ymd(d)) || 0;
+    const sum = (from, n) => Array.from({ length: n }, (_, i) => get(addDays(from, i))).reduce((a, v) => a + v, 0);
+    // No data for the local date yet: the reporting day (often Pacific time) is still yesterday.
+    const today = byDay.has(ymd(now)) ? addDays(now, 0) : addDays(now, -1);
+    const first = addDays(today, 1 - today.getDate());
+    const daysIn = (d) => new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate();
+    const fullDays = today.getDate() - 1;
+    const prevFirst = new Date(first.getFullYear(), first.getMonth() - 1, 1, 12);
+    const prevDays = Math.min(fullDays, daysIn(prevFirst));
+    const mtd = sum(first, fullDays);
+    const prevMtd = sum(prevFirst, prevDays);
+    const avg = sum(addDays(today, -7), 7) / 7;
+    const daysAfterToday = daysIn(today) - today.getDate();
+    return {
+      today,
+      prevFirst,
+      prevDays,
+      avg,
+      delta: prevMtd > 0 ? (mtd - prevMtd) / prevMtd : null,
+      projection: mtd + Math.max(get(today), avg) + avg * daysAfterToday,
+    };
+  }
+
+  async function loadMonth(now = new Date()) {
+    const y = addDays(now, -1);
+    const start = new Date(y.getFullYear(), y.getMonth() - 1, 1, 12);
+    const currency = settings.eurPage ? 'EUR' : 'GBP'; // same currency as the page
+    const res = await rpc(request(currency, [block(DIM.date, ['earnings'], [ymd(start), ymd(now)])]));
+    const byDay = new Map(rows(res['1'][0], ['earnings']).map((r) => [r.label, r.earnings]));
+    return { currency, ...monthStats(byDay, now) };
+  }
+
+  const isHome = () => location.pathname.startsWith('/v2/home') && (!location.hash || location.hash.startsWith('#home'));
+  const HOME_TTL = 30 * 60e3;
+  let month = null,
+    monthNext = 0;
+
+  function put(parent, id, tag, css, text, title) {
+    let el = parent.querySelector(`[data-adpeek="${id}"]`);
+    if (!el) {
+      el = document.createElement(tag);
+      el.dataset.adpeek = id;
+      parent.append(el);
+    }
+    if (el.textContent !== text) el.textContent = text;
+    el.style.cssText = css;
+    el.title = title;
+  }
+
+  function renderHome() {
+    const named = (sel, name) => [...document.querySelectorAll(sel)].find((e) => e.textContent.trim().startsWith(name));
+    const mon = (d) => d.toLocaleDateString('en', { month: 'short' });
+    const label = named('acx-scorecard .label-name', 'This month so far');
+    if (label && month.delta != null) {
+      const d = month.delta;
+      const flat = Math.abs(d) < 0.0005;
+      const css = `margin-left:8px;font-weight:600;color:${flat ? '#e8eaed' : d > 0 ? '#bbf7d0' : '#fecaca'}`;
+      const range = (first, n) => `1–${n} ${mon(first)}`;
+      put(
+        label,
+        'mtd',
+        'span',
+        css,
+        `${flat ? '•' : d > 0 ? '▲' : '▼'} ${Math.abs(d * 100).toFixed(1)}%`,
+        `AdPeek: full days only, ${range(month.today, month.today.getDate() - 1)} vs ${range(month.prevFirst, month.prevDays)}`,
+      );
+    }
+    const name = named('admob-scorecard .scorecard-name', 'Estimated earnings');
+    const card = name?.closest('.admob-scorecard-container');
+    if (card) {
+      const fmt = (v) => new Intl.NumberFormat('en', { style: 'currency', currency: month.currency, maximumFractionDigits: v < 100 ? 2 : 0 }).format(v);
+      put(
+        card,
+        'projection',
+        'div',
+        'margin-top:4px;font-size:13px;color:#5f6368;white-space:nowrap',
+        `${mon(month.today)} projection: ${fmt(month.projection)}`,
+        `AdPeek: earned so far this month + ${fmt(month.avg)}/day (average of the last 7 full days) for the days left`,
+      );
+    }
+  }
+
+  async function tickHome() {
+    if (!tpl || !isHome()) return;
+    if (Date.now() >= monthNext) {
+      monthNext = Date.now() + HOME_TTL;
+      try {
+        month = await loadMonth();
+      } catch (e) {
+        monthNext = Date.now() + 5 * 60e3;
+        console.warn(TAG, 'month stats failed:', e.message);
+      }
+    }
+    if (month) renderHome();
+  }
+
+  // ---------- 6. Page in EUR: values already EUR via request rewrite; swap the £ symbol ----------
   function swapSymbols(node) {
     const w = document.createTreeWalker(node, NodeFilter.SHOW_TEXT);
     for (let n; (n = w.nextNode()); ) if (n.nodeValue.includes('£')) n.nodeValue = n.nodeValue.split('£').join('€');
@@ -469,12 +570,14 @@
     mount();
     watchSymbols();
     autoMenu();
+    setInterval(tickHome, 1500); // AdMob re-renders the Home cards, so re-attach when needed
   };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();
   window.addEventListener('hashchange', autoMenu);
   window.__adpeek = {
     load,
+    loadMonth,
     ranges,
     get tpl() {
       return tpl;
