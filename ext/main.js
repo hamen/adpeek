@@ -508,11 +508,40 @@
   }
   const drop = (id) => document.querySelector(`[data-adpeek="${id}"]`)?.remove();
 
+  // Five cards in one row; they wrap on a narrow window. Removing the card removes the layout too.
+  const CARD_ROW = '.scorecards-container:has(> [data-adpeek="projection-card"])';
+  const CARD_CSS = `${CARD_ROW}{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr))}${CARD_ROW}>acx-scorecard{width:auto!important}`;
+
+  // A copy of the "Last month" card, so it keeps AdMob's own look.
+  function putCard(last, name, value, title) {
+    let el = last.parentElement.querySelector('[data-adpeek="projection-card"]');
+    if (!el) {
+      if (!last.querySelector('.label-value')) return; // AdMob still fills the card
+      el = last.cloneNode(true);
+      el.dataset.adpeek = 'projection-card';
+      const style = document.createElement('style');
+      style.textContent = CARD_CSS;
+      el.append(style);
+    }
+    const set = (sel, text) => {
+      const e = el.querySelector(sel);
+      if (e && e.textContent !== text) e.textContent = text;
+    };
+    set('.label-name', name);
+    set('.label-value', value);
+    if (el.title !== title) el.title = title;
+    if (last.nextElementSibling !== el) last.after(el); // new, or AdMob redrew the row
+  }
+
   function renderHome() {
     const named = (sel, name) => [...document.querySelectorAll(sel)].find((e) => e.textContent.trim().startsWith(name));
     const mon = (d) => d.toLocaleDateString('en', { month: 'short' });
     if (month?.delta == null) drop('mtd');
-    if (!month) return drop('projection');
+    if (!month) {
+      drop('projection');
+      drop('projection-card');
+      return;
+    }
     const label = named('acx-scorecard .label-name', 'This month so far');
     if (label && month.delta != null) {
       const d = month.delta;
@@ -524,22 +553,19 @@
         'mtd',
         'span',
         css,
-        `${flat ? '•' : d > 0 ? '▲' : '▼'} ${Math.abs(d * 100).toFixed(1)}%`,
+        `${flat ? '•' : d > 0 ? '▲' : '▼'} ${Math.abs(d * 100).toFixed(Math.abs(d) < 1 ? 1 : 0)}%`,
         `AdPeek: full days only, ${range(month.today, month.sameDays)} vs ${range(month.prevFirst, month.sameDays)}`,
       );
     }
+    const fmt = (v) => new Intl.NumberFormat('en', { style: 'currency', currency: month.currency, maximumFractionDigits: v < 100 ? 2 : 0 }).format(v);
+    const projection = fmt(month.projection);
+    const how = `AdPeek: earned so far this month + ${fmt(month.avg)}/day (average of the last 7 full days) for the days left`;
+    const last = named('acx-scorecard .label-name', 'Last month')?.closest('acx-scorecard');
+    if (last) putCard(last, `${mon(month.today)} projection`, projection, how);
     const name = named('admob-scorecard .scorecard-name', 'Estimated earnings');
     const card = name?.closest('.admob-scorecard-container');
     if (card) {
-      const fmt = (v) => new Intl.NumberFormat('en', { style: 'currency', currency: month.currency, maximumFractionDigits: v < 100 ? 2 : 0 }).format(v);
-      put(
-        card,
-        'projection',
-        'div',
-        'margin-top:4px;font-size:13px;color:#5f6368;white-space:nowrap',
-        `${mon(month.today)} projection: ${fmt(month.projection)}`,
-        `AdPeek: earned so far this month + ${fmt(month.avg)}/day (average of the last 7 full days) for the days left`,
-      );
+      put(card, 'projection', 'div', 'margin-top:4px;font-size:13px;color:#5f6368;white-space:nowrap', `${mon(month.today)} projection: ${projection}`, how);
     }
   }
 
