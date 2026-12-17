@@ -22,6 +22,8 @@ Response values: `{"2": double}` or `{"1": "int string"}`; dimension values in `
   Use fictional demo data for docs.
 - Commit email: hamen@users.noreply.github.com
 - Bump `ext/manifest.json` version on each release.
+- Checks: `bin/ci` (Biome lint + format, `node --test`). The pre-push hook runs it; enable it once per clone with
+  `git config core.hooksPath .githooks`.
 - Test: reload extension in chrome://extensions, reload AdMob; logs use the `[adpeek]` prefix.
   Debug hook: `window.__adpeek.load(28)`.
 
