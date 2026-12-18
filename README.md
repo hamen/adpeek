@@ -4,7 +4,8 @@
 
 <p align="center">
   <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/github/license/hamen/adpeek?color=1a73e8"></a>
-  <img alt="Manifest V3" src="https://img.shields.io/badge/Chrome-Manifest%20V3-4285F4?logo=googlechrome&logoColor=white">
+  <img alt="Chrome Manifest V3" src="https://img.shields.io/badge/Chrome-Manifest%20V3-4285F4?logo=googlechrome&logoColor=white">
+  <img alt="Firefox Manifest V3" src="https://img.shields.io/badge/Firefox-128%2B%20MV3-FF7139?logo=firefoxbrowser&logoColor=white">
   <img alt="Version" src="https://img.shields.io/github/manifest-json/v/hamen/adpeek?filename=ext%2Fmanifest.json&color=7b1fa2">
   <img alt="Vanilla JS" src="https://img.shields.io/badge/vanilla-JS-F7DF1E?logo=javascript&logoColor=black">
   <img alt="No tracking" src="https://img.shields.io/badge/tracking-none-34d399">
@@ -13,7 +14,7 @@
   <a href="https://github.com/hamen/adpeek/stargazers"><img alt="Stars" src="https://img.shields.io/github/stars/hamen/adpeek?style=social"></a>
 </p>
 
-**AdPeek** is a Chrome extension that gives the AdMob console the views it is missing:
+**AdPeek** is a Chrome and Firefox extension that gives the AdMob console the views it is missing:
 your money in EUR, a 28-day default, a projection for the current month, period-over-period trends
 and an ad unit show-rate audit.
 
@@ -37,13 +38,26 @@ and an ad unit show-rate audit.
 
 ## 🚀 Install
 
-1. Clone the repo: `git clone https://github.com/hamen/adpeek.git`
-2. Open `chrome://extensions` and turn on **Developer mode**.
-3. Click **Load unpacked** and select the `ext/` folder.
-4. Open [AdMob](https://admob.google.com) and click the **€ 28d** button at the bottom right.
+Clone the repo: `git clone https://github.com/hamen/adpeek.git`
+
+### Chrome
+
+1. Open `chrome://extensions` and turn on **Developer mode**.
+2. Click **Load unpacked** and select the `ext/` folder.
+3. Open [AdMob](https://admob.google.com) and click the **€ 28d** button at the bottom right.
 
 To update: `git pull`, click reload on the extension in `chrome://extensions`, then reload AdMob.
 Chrome keeps the old code until you do this.
+
+### Firefox (128+)
+
+Firefox 128 or later is required (`world: "MAIN"` for the page script).
+
+1. Open `about:debugging#/runtime/this-firefox`.
+2. Click **Load Temporary Add-on…** and select `ext/manifest.json`.
+3. Open [AdMob](https://admob.google.com) and click the **€ 28d** button at the bottom right.
+
+Temporary add-ons are removed when Firefox restarts; load again after an update (`git pull`).
 
 ## 🔒 Privacy
 

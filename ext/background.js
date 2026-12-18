@@ -1,4 +1,5 @@
 // Fetches GBP->EUR rate (fallback when AdMob rejects currency=EUR).
+// Runs as a Chrome MV3 service worker or a Firefox MV3 event page (same file).
 const SOURCES = [
   ['https://api.frankfurter.dev/v1/latest?from=GBP&to=EUR', (j) => j.rates.EUR],
   ['https://api.frankfurter.app/latest?from=GBP&to=EUR', (j) => j.rates.EUR],

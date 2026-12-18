@@ -6,7 +6,8 @@
   "permissions": [],
   "host_permissions": ["https://admob.google.com/*", "https://api.frankfurter.dev/*", "https://api.frankfurter.app/*"],
   "background": {
-    "service_worker": "background.js"
+    "service_worker": "background.js",
+    "scripts": ["background.js"]
   },
   "content_scripts": [
     {
@@ -27,5 +28,11 @@
     "48": "icons/icon48.png",
     "128": "icons/icon128.png"
   },
-  "homepage_url": "https://github.com/hamen/adpeek"
+  "homepage_url": "https://github.com/hamen/adpeek",
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "adpeek@hamen.github.io",
+      "strict_min_version": "128.0"
+    }
+  }
 }

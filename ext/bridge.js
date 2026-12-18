@@ -1,4 +1,4 @@
-// Isolated world: relays page requests to the service worker.
+// Isolated world: relays page requests to the background (Chrome service worker / Firefox event page).
 window.addEventListener('message', (e) => {
   if (e.source !== window || e.data?.src !== 'adpeek-page') return;
   const { id, type } = e.data;
